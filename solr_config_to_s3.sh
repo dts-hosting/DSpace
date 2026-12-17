@@ -1,7 +1,7 @@
 #!/bin/bash
 export AWS_PROFILE=dspacedirect
 export SOLR_VERSION=9.10.1
-export DSPACE_VERSION=9_x
+export DSPACE_VERSION=9.5
 export DRYRUN=true
 
 if [ "$DRYRUN" == true ]; then
@@ -11,7 +11,7 @@ else
 fi
 
 cd dspace/solr/authority/conf
-aws s3 cp . s3://dspace-hosting-production-storage/solr/${SOLR_VERSION}/authority-${DSPACE_VERSION}/conf \
+aws s3 sync . s3://dspace-hosting-production-storage/solr/${SOLR_VERSION}/authority-${DSPACE_VERSION}/conf \
   --exclude "*" \
   --include "*.txt" \
   --include "*.xml" \
