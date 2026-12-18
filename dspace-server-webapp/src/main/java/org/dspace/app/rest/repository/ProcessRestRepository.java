@@ -69,12 +69,17 @@ public class ProcessRestRepository extends DSpaceRestRepository<ProcessRest, Int
 
     /**
      * Marks any processes left running before the previous shutdown as failed after the application is ready.
+     * Errors are logged rather than thrown, because an exception thrown here would shut down the application.
      */
     @EventListener(ApplicationReadyEvent.class)
-    public void init() throws SQLException, AuthorizeException, IOException {
-        Context context = new Context();
-        processService.failRunningProcesses(context);
-        context.complete();
+    public void init() {
+        // Closing the context rolls back any changes if an error occurs before it is completed
+        try (Context context = new Context()) {
+            processService.failRunningProcesses(context);
+            context.complete();
+        } catch (Exception e) {
+            log.error("Could not fail the processes left running before the previous shutdown", e);
+        }
     }
 
     @Override

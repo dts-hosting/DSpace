@@ -187,9 +187,14 @@ public class ProcessServiceImpl implements ProcessService {
         MetadataField dspaceProcessFileTypeField = metadataFieldService
             .findByString(context, Process.BITSTREAM_TYPE_METADATAFIELD, '.');
         bitstreamService.addMetadata(context, bitstream, dspaceProcessFileTypeField, null, type);
-        authorizeService.addPolicy(context, bitstream, Constants.READ, context.getCurrentUser());
-        authorizeService.addPolicy(context, bitstream, Constants.WRITE, context.getCurrentUser());
-        authorizeService.addPolicy(context, bitstream, Constants.DELETE, context.getCurrentUser());
+        // There is no current user when processes are failed at startup, so fall back to the process owner.
+        // Processes may also have no owner, in which case only administrators can access the file.
+        EPerson policyUser = context.getCurrentUser() != null ? context.getCurrentUser() : process.getEPerson();
+        if (policyUser != null) {
+            authorizeService.addPolicy(context, bitstream, Constants.READ, policyUser);
+            authorizeService.addPolicy(context, bitstream, Constants.WRITE, policyUser);
+            authorizeService.addPolicy(context, bitstream, Constants.DELETE, policyUser);
+        }
         bitstreamService.update(context, bitstream);
         process.addBitstream(bitstream);
         update(context, process);
